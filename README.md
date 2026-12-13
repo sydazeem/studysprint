@@ -23,3 +23,8 @@ npm run dev                  # http://localhost:3000
 | `npm run build` | Production build |
 
 The PRD and tickets live in `.scratch/studysprint-mvp/`.
+
+## Deployment
+
+Deployed on Vercel. Every push to `main` redeploys production automatically.
+`SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in the Vercel project settings, not in the repo.
