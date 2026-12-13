@@ -1,5 +1,26 @@
-.env*
-node_modules
-.next
-.vercel
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+/build
+
+# misc
 .DS_Store
+*.pem
+npm-debug.log*
+
+# env files: never commit secrets; only the empty template is tracked
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

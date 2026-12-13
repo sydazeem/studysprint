@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] Ask the user before installing any npm package (per CLAUDE.md), listing each one and why it's needed.
-- [ ] `npm run dev` serves a placeholder home page titled "StudySprint", styled with Tailwind.
-- [ ] Vitest is configured and `npm test` runs and passes at least one trivial test.
-- [ ] `npm run lint` and `npm run build` pass.
-- [ ] A committed `.env.example` lists `SUPABASE_URL` and `SUPABASE_SECRET_KEY` with no values. No `.env` file is committed.
-- [ ] No Supabase code yet.
+- [x] Ask the user before installing any npm package (per CLAUDE.md), listing each one and why it's needed.
+- [x] `npm run dev` serves a placeholder home page titled "StudySprint", styled with Tailwind.
+- [x] Vitest is configured and `npm test` runs and passes at least one trivial test.
+- [x] `npm run lint` and `npm run build` pass.
+- [x] A committed `.env.example` lists `SUPABASE_URL` and `SUPABASE_SECRET_KEY` with no values. No `.env` file is committed.
+- [x] No Supabase code yet.
