@@ -86,7 +86,8 @@ export async function answerCard(cardId: string, correct: boolean): Promise<numb
 // form state and data that useActionState passes, so it takes only the id.
 // Deletes the deck and its cards, then goes home. A deck that's already gone just goes home.
 export async function deleteDeck(deckId: string): Promise<DeleteDeckState> {
-  if (typeof deckId !== "string") return { error: "Invalid deck." };
+  // Nothing to delete, so nothing to revalidate: just go home, as for an unknown id.
+  if (typeof deckId !== "string") redirect("/", RedirectType.replace);
 
   try {
     await removeDeck(deckId);

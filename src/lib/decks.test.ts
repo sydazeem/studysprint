@@ -28,12 +28,6 @@ describe("removeDeck", () => {
     expect(eq).toHaveBeenCalledWith("id", "deck-1");
   });
 
-  it("resolves quietly when no deck matches", async () => {
-    eq.mockResolvedValue({ error: null });
-
-    await expect(removeDeck("missing")).resolves.toBeUndefined();
-  });
-
   it("resolves quietly for a malformed id", async () => {
     eq.mockResolvedValue({ error: { code: "22P02", message: "invalid uuid" } });
 

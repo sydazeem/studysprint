@@ -54,10 +54,11 @@ describe("deleteDeck", () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 
-  it("rejects a non-string id without touching the database", async () => {
-    await expect(deleteDeck(42 as unknown as string)).resolves.toEqual({
-      error: "Invalid deck.",
-    });
+  it("redirects home for a non-string id without touching the database", async () => {
+    await expect(deleteDeck(42 as unknown as string)).rejects.toThrow("NEXT_REDIRECT");
+
     expect(removeDeck).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith("/", "replace");
   });
 });

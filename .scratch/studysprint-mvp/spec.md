@@ -170,13 +170,14 @@ This section covers how the code is structured. What gets stored is in Data Mode
 
 ## Testing Decisions
 
-- Good tests check external behaviour through a module's public interface (inputs → outputs), not internals. They must not depend on Supabase, the network or React rendering.
+- Good tests check external behaviour through a module's public interface (inputs → outputs), not internals. They must not call a real Supabase project or the network, and must not render React.
 - The seam is the set of pure logic modules. Write the tests first (per CLAUDE.md):
   - **Leitner rule:** correct from each of boxes 1–4 goes up one; correct at box 5 stays at 5; wrong from any box goes to 1.
   - **Session ordering:** lower boxes come first; ties are broken oldest first; an empty list gives an empty list; the input array isn't changed.
   - **Validation:** valid input passes and comes back trimmed; empty or whitespace-only input is rejected for each field; exactly 100 (deck) or 200 (card) chars is accepted, one more is rejected; lengths are counted after trimming.
   - **Card count wording:** `cardCountLabel(n)` gives "0 cards", "1 card" and "2 cards". The home page list and the delete confirmation both use it.
-- Server Actions, pages and the database are not unit-tested. They are thin wrappers around the tested logic, checked by hand with `npm run dev` and a successful `npm run build`.
+- Server Actions and data-layer functions (`src/lib/decks.ts`, `src/lib/cards.ts`) may have unit tests that mock the Supabase client, `next/cache` and `next/navigation` with `vi.mock`. Such tests cover the outcomes callers depend on: what is returned or thrown, and whether revalidation and redirects happen and in what order. Example: `deleteDeck` and `removeDeck` (ticket 06).
+- Pages and the database itself are not unit-tested. They are checked by hand with `npm run dev` and a successful `npm run build`.
 - There are no existing tests to follow (fresh repo). Use Vitest with plain `describe`/`it` tests next to the modules.
 
 ## Out of Scope
