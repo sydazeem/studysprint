@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { BoxBadge } from "@/components/BoxBadge";
+import { BoxProgress } from "@/components/BoxProgress";
 import { PageShell } from "@/components/PageShell";
 import { buttonClasses } from "@/components/styles";
+import { boxCounts } from "@/lib/boxCounts";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { CreateCardForm } from "@/app/decks/[id]/CreateCardForm";
@@ -41,6 +43,8 @@ export default async function DeckPage({
           </Link>
         )}
       </header>
+
+      <BoxProgress counts={boxCounts(cards)} />
 
       <CreateCardForm deckId={deck.id} />
 

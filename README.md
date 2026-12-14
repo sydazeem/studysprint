@@ -40,8 +40,8 @@ Deployed on Vercel. Every push to `main` redeploys production automatically.
 
 The PRD is [`.scratch/studysprint-mvp/spec.md`](.scratch/studysprint-mvp/spec.md). It contains:
 
-- **Testable acceptance criteria:** checkbox lists for decks, cards, study mode, deleting a deck, and data/security.
-- **Out-of-scope list:** login, editing, undo, statistics, due dates, typed answers, search/import/export, end-to-end tests and AI features.
+- **Testable acceptance criteria:** checkbox lists for decks, cards, study mode, deleting a deck, deck progress, and data/security.
+- **Out-of-scope list:** login, editing, undo, statistics beyond per-box counts, due dates, typed answers, search/import/export, end-to-end tests and AI features.
 - **Data model:** the `decks` and `cards` tables with their columns, constraints, `on delete cascade` and the `cards(deck_id)` index.
 - **Exact Leitner rules:**
   - Every card has a box from 1 to 5, and new cards start in box 1.
@@ -51,7 +51,7 @@ The PRD is [`.scratch/studysprint-mvp/spec.md`](.scratch/studysprint-mvp/spec.md
 
 ### Tickets
 
-The project has six vertical-slice tickets in [`.scratch/studysprint-mvp/issues/`](.scratch/studysprint-mvp/issues/). Each one has its dependencies listed:
+The project has seven vertical-slice tickets in [`.scratch/studysprint-mvp/issues/`](.scratch/studysprint-mvp/issues/). Each one has its dependencies listed:
 
 | # | Ticket | Blocked by |
 |---|---|---|
@@ -61,10 +61,11 @@ The project has six vertical-slice tickets in [`.scratch/studysprint-mvp/issues/
 | 04 | Add cards to a deck | 03 |
 | 05 | Study a deck with Leitner boxes | 04 |
 | 06 | Delete a deck | 04 |
+| 07 | Show box progress on the deck page | 05 |
 
 ### Tests
 
-`npm test` runs 43 Vitest tests in 8 files, all passing. They cover:
+`npm test` runs 48 Vitest tests in 9 files, all passing. They cover:
 
 - **Leitner rules:**
   - `nextBox`: a correct answer in boxes 1–4 moves the card up one box, a correct answer in box 5 keeps it in box 5, and a wrong answer from any box sends it to box 1.
@@ -73,6 +74,7 @@ The project has six vertical-slice tickets in [`.scratch/studysprint-mvp/issues/
   - `validateDeckInput` and `validateCardInput`: required fields, whitespace-only input rejected, the 100- and 200-character limits checked at the boundary, and values trimmed.
 - **Other:**
   - `cardCountLabel`: the singular and plural wording.
+  - `boxCounts`: five per-box counts for the deck progress tiles, including an empty deck, counts that add up to the card count, and an unchanged input.
   - `removeDeck` and `deleteDeck`: database errors, malformed ids, and the order of refresh and redirect.
 
 ### Reflection
@@ -95,7 +97,7 @@ The session was capped at 8 questions. I accepted these recommendations:
 
 **Q4, what users can create, edit and delete.** Claude recommended create and delete for decks and cards, with no editing. I disagreed and chose an even smaller option (B): **create only**, so decks and cards can only be added. The reason was to keep the MVP as small as possible within the 2-hour budget.
 
-Later, ticket 06 added deleting a whole deck (its cards go with it). Editing anything and deleting a single card are still out of scope.
+Later, ticket 06 added deleting a whole deck (its cards go with it). Editing anything and deleting a single card are still out of scope. Ticket 07 added a read-only "Progress" row on the deck page, showing how many cards are in each box. That narrows the Q6 "no stats" decision, while resetting progress is still out.
 
 #### Out of scope
 
@@ -104,7 +106,7 @@ These were deliberately left out (see the PRD's Out of Scope section):
 - Login, users and ownership. Anyone with the link can create or delete decks, which is a known trade-off.
 - Editing decks or cards, and deleting single cards.
 - Undoing a delete.
-- Resetting progress, statistics and review history.
+- Resetting progress, review history, and statistics beyond the per-box counts on the deck page.
 - Due dates or day-based Leitner scheduling.
 - Typing answers or automatic answer checking.
 - Search, import/export, dark mode and deck descriptions.

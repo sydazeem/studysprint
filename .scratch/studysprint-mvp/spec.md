@@ -59,6 +59,7 @@ StudySprint is a tiny web app with no login. Anyone can create a deck, add cards
 45. As a learner, I want a deck's cards deleted along with the deck, so that no orphaned cards are left behind.
 46. As a learner, I want to land on the home page after deleting, with the deck gone from the list, so that I can see the delete worked.
 47. As a learner, I want an old link to a deleted deck (or its study page) to show the 404 page, so that a stale link fails clearly.
+48. As a learner, I want the deck page to show how many of its cards are in each box (1–5), so that I can see my overall progress at a glance.
 
 ## Data Model
 
@@ -137,6 +138,11 @@ This section covers how the code is structured. What gets stored is in Data Mode
 - [ ] A 100-character name is accepted. Saved names are trimmed.
 - [ ] Two decks can have the same name.
 
+**Deck progress**
+- [ ] `/decks/[id]` shows a "Progress" section above the add-card form with five tiles, Box 1 to Box 5, each showing how many of the deck's cards are in that box.
+- [ ] An empty deck shows 0 in every tile. The counts always add up to the deck's card count.
+- [ ] After a study session, the tiles show the updated counts.
+
 **Cards**
 - [ ] `/decks/[id]` shows the deck name and all its cards, oldest first, each showing front, back and current box.
 - [ ] Submitting a valid front and back creates a card in box 1, and it appears in the list.
@@ -175,6 +181,7 @@ This section covers how the code is structured. What gets stored is in Data Mode
   - **Leitner rule:** correct from each of boxes 1–4 goes up one; correct at box 5 stays at 5; wrong from any box goes to 1.
   - **Session ordering:** lower boxes come first; ties are broken oldest first; an empty list gives an empty list; the input array isn't changed.
   - **Validation:** valid input passes and comes back trimmed; empty or whitespace-only input is rejected for each field; exactly 100 (deck) or 200 (card) chars is accepted, one more is rejected; lengths are counted after trimming.
+  - **Box counts:** `boxCounts(cards)` gives five counts for boxes 1–5: all zeros for an empty list; correct counts for a mixed deck; the counts add up to the number of cards; the input isn't changed.
   - **Card count wording:** `cardCountLabel(n)` gives "0 cards", "1 card" and "2 cards". The home page list and the delete confirmation both use it.
 - Server Actions and data-layer functions (`src/lib/decks.ts`, `src/lib/cards.ts`) may have unit tests that mock the Supabase client, `next/cache` and `next/navigation` with `vi.mock`. Such tests cover the outcomes callers depend on: what is returned or thrown, and whether revalidation and redirects happen and in what order. Example: `deleteDeck` and `removeDeck` (ticket 06).
 - Pages and the database itself are not unit-tested. They are checked by hand with `npm run dev` and a successful `npm run build`.
@@ -185,7 +192,7 @@ This section covers how the code is structured. What gets stored is in Data Mode
 - Login, users, ownership, per-browser scoping
 - Editing decks or cards, and deleting single cards
 - Undoing a delete, or restoring a deleted deck
-- Resetting progress, statistics, review history
+- Resetting progress, review history, and statistics beyond the per-box counts on the deck page
 - Due dates or day-based Leitner scheduling
 - Typing answers or automatic answer checking
 - Search, import/export, dark mode, deck descriptions
