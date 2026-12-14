@@ -1,12 +1,9 @@
 import "server-only";
 import { connection } from "next/server";
-import { getSupabase } from "@/lib/supabase/server";
+import { getSupabase, INVALID_TEXT_REPRESENTATION } from "@/lib/supabase/server";
 
 export type Deck = { id: string; name: string; created_at: string };
 export type DeckWithCount = Deck & { cardCount: number };
-
-// Postgres error code for malformed input such as an invalid uuid.
-const INVALID_TEXT_REPRESENTATION = "22P02";
 
 export async function listDecks(): Promise<DeckWithCount[]> {
   await connection(); // always read fresh data per request, never at build time

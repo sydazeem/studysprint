@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { getSupabase } from "@/lib/supabase/server";
+import { getSupabase, INVALID_TEXT_REPRESENTATION } from "@/lib/supabase/server";
 import type { CardInput } from "@/lib/validateCardInput";
 
 export type Card = {
@@ -33,4 +33,24 @@ export async function insertCard(
     .from("cards")
     .insert({ deck_id: deckId, front, back });
   if (error) throw new Error(`Could not create card: ${error.message}`);
+}
+
+// What answerCard needs: the card, its deck (for revalidation) and its current box.
+export type CardRef = Pick<Card, "id" | "deck_id" | "box">;
+
+// Returns null when no card has this id, including ids that aren't valid uuids.
+export async function getCard(cardId: string): Promise<CardRef | null> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select("id, deck_id, box")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (error?.code === INVALID_TEXT_REPRESENTATION) return null;
+  if (error) throw new Error(`Could not load card: ${error.message}`);
+  return data;
+}
+
+export async function updateCardBox(cardId: string, box: number): Promise<void> {
+  const { error } = await getSupabase().from("cards").update({ box }).eq("id", cardId);
+  if (error) throw new Error(`Could not save card box: ${error.message}`);
 }

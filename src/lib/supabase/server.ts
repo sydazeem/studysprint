@@ -18,3 +18,6 @@ export function getSupabase(): SupabaseClient {
   });
   return client;
 }
+
+// Postgres error code for malformed input such as an invalid uuid.
+export const INVALID_TEXT_REPRESENTATION = "22P02";
