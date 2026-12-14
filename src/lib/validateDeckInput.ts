@@ -1,3 +1,5 @@
+import { charCount } from "@/lib/charCount";
+
 export const DECK_NAME_MAX = 100;
 
 export type DeckInput = { name: string };
@@ -11,7 +13,7 @@ export function validateDeckInput(input: DeckInput): DeckValidation {
   if (name.length === 0) {
     return { ok: false, errors: { name: "Deck name is required." } };
   }
-  if (name.length > DECK_NAME_MAX) {
+  if (charCount(name) > DECK_NAME_MAX) {
     return {
       ok: false,
       errors: { name: `Deck name must be ${DECK_NAME_MAX} characters or fewer.` },

@@ -31,6 +31,15 @@ describe("validateDeckInput", () => {
     });
   });
 
+  it("counts an emoji as one character, like the database does", () => {
+    const name = "😀".repeat(100);
+    expect(validateDeckInput({ name })).toEqual({ ok: true, value: { name } });
+    expect(validateDeckInput({ name: "😀".repeat(101) })).toEqual({
+      ok: false,
+      errors: { name: "Deck name must be 100 characters or fewer." },
+    });
+  });
+
   it("counts length after trimming", () => {
     const name = "a".repeat(100);
     expect(validateDeckInput({ name: `   ${name}   ` })).toEqual({
