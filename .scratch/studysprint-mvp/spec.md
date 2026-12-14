@@ -52,6 +52,13 @@ StudySprint is a tiny web app with no login. Anyone can create a deck, add cards
 38. As the operator, I want all database access to happen on the server with the secret key, so that the key never reaches browsers.
 39. As the operator, I want RLS enabled with no public policies, so that the publishable key can't read or write data directly.
 40. As the operator, I want the database to reject box values outside 1–5 and missing required fields, so that bad data can't be stored even if the app has a bug.
+41. As a learner, I want to delete a deck I no longer need, so that my deck list stays tidy.
+42. As a learner, I want to be asked "Are you sure?" before a deck is deleted, so that one mis-tap can't remove my work.
+43. As a learner, I want the confirmation to name the deck and say how many cards will be deleted with it, so that I know exactly what I'll lose.
+44. As a learner, I want to cancel at the confirmation step, so that nothing changes if I change my mind.
+45. As a learner, I want a deck's cards deleted along with the deck, so that no orphaned cards are left behind.
+46. As a learner, I want to land on the home page after deleting, with the deck gone from the list, so that I can see the delete worked.
+47. As a learner, I want an old link to a deleted deck (or its study page) to show the 404 page, so that a stale link fails clearly.
 
 ## Data Model
 
@@ -115,6 +122,8 @@ This section covers how the code is structured. What gets stored is in Data Mode
   - `createDeck(formState, formData)`: validate, insert, revalidate `/`. On failure, return the errors and the submitted values.
   - `createCard(deckId, formState, formData)`: validate, insert (box defaults to 1), revalidate the deck page. On failure, return the errors and the submitted values.
   - `answerCard(cardId, correct)`: read the current box, compute `nextBox`, save it, return the new box. Single-card update, no locking.
+  - `deleteDeck(deckId)`: delete the deck (its cards go with it through `on delete cascade`), revalidate `/`, then redirect to `/`. Deleting a deck that's already gone is not an error: it still redirects to `/`.
+- **Deleting needs a grant:** a migration grants `delete` on `decks` to `service_role`. No grant on `cards` is needed, because Postgres runs the cascade as the table owner.
 - **Study page split:** a server component loads the deck's cards and orders them with `orderForSession`, then passes the list to a client component. The client component runs the reveal → grade → next loop and calls `answerCard`.
 - **Unknown deck id:** both deck routes call `notFound()`.
 - **Styling:** plain Tailwind, simple centred layout, no component library.
@@ -144,6 +153,12 @@ This section covers how the code is structured. What gets stored is in Data Mode
 - [ ] Refreshing mid-session starts a new session ordered by the saved boxes. Answers already given stay saved.
 - [ ] Box changes show on the deck page and affect the order of the next session.
 
+**Deleting decks**
+- [ ] The deck page has a "Delete deck" button. Clicking it doesn't delete anything: it asks "Are you sure?", naming the deck and its card count, and warns that this can't be undone.
+- [ ] Cancel closes the confirmation and changes nothing.
+- [ ] Confirming deletes the deck and all its cards, then shows `/` without the deck.
+- [ ] Afterwards, `/decks/[id]` and `/decks/[id]/study` for the deleted deck show the 404 page.
+
 **Non-functional**
 - [ ] No Supabase client or secret key appears in client bundles. All database access happens in server code.
 - [ ] RLS is enabled on `decks` and `cards`, and no policies exist.
@@ -160,13 +175,15 @@ This section covers how the code is structured. What gets stored is in Data Mode
   - **Leitner rule:** correct from each of boxes 1–4 goes up one; correct at box 5 stays at 5; wrong from any box goes to 1.
   - **Session ordering:** lower boxes come first; ties are broken oldest first; an empty list gives an empty list; the input array isn't changed.
   - **Validation:** valid input passes and comes back trimmed; empty or whitespace-only input is rejected for each field; exactly 100 (deck) or 200 (card) chars is accepted, one more is rejected; lengths are counted after trimming.
+  - **Card count wording:** `cardCountLabel(n)` gives "0 cards", "1 card" and "2 cards". The home page list and the delete confirmation both use it.
 - Server Actions, pages and the database are not unit-tested. They are thin wrappers around the tested logic, checked by hand with `npm run dev` and a successful `npm run build`.
 - There are no existing tests to follow (fresh repo). Use Vitest with plain `describe`/`it` tests next to the modules.
 
 ## Out of Scope
 
 - Login, users, ownership, per-browser scoping
-- Editing or deleting decks and cards
+- Editing decks or cards, and deleting single cards
+- Undoing a delete, or restoring a deleted deck
 - Resetting progress, statistics, review history
 - Due dates or day-based Leitner scheduling
 - Typing answers or automatic answer checking
@@ -176,6 +193,7 @@ This section covers how the code is structured. What gets stored is in Data Mode
 
 ## Further Notes
 
-- Because the data is shared and nothing can be deleted in the app, junk data can only be removed by hand in the Supabase dashboard. That's acceptable for this 2-hour assignment.
-- `on delete cascade` exists only so that deleting a deck by hand in the dashboard also removes its cards.
+- Junk decks can be deleted in the app (ticket 06). Single junk cards can still only be removed by hand in the Supabase dashboard. That's acceptable for this 2-hour assignment.
+- There is no login, so anyone with the link can delete any deck, just as anyone can create one. This is a known trade-off of the no-login design, not a bug.
+- `on delete cascade` removes a deck's cards when the deck is deleted, whether that happens in the app or by hand in the dashboard.
 - `SUPABASE_SECRET_KEY` must only be used in server-only modules, never imported into a client component.
