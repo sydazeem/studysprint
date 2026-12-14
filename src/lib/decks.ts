@@ -37,3 +37,10 @@ export async function insertDeck(name: string): Promise<void> {
   const { error } = await getSupabase().from("decks").insert({ name });
   if (error) throw new Error(`Could not create deck: ${error.message}`);
 }
+
+// Its cards are deleted too, by `on delete cascade`. An unknown or malformed id deletes nothing.
+export async function removeDeck(id: string): Promise<void> {
+  const { error } = await getSupabase().from("decks").delete().eq("id", id);
+  if (error?.code === INVALID_TEXT_REPRESENTATION) return;
+  if (error) throw new Error(`Could not delete deck: ${error.message}`);
+}

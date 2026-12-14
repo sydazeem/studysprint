@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { APP_NAME } from "@/lib/appName";
+import { cardCountLabel } from "@/lib/cardCountLabel";
 import { listDecks } from "@/lib/decks";
 import { CreateDeckForm } from "@/app/CreateDeckForm";
 
@@ -32,7 +33,7 @@ export default async function Home() {
                 >
                   <span className="min-w-0 font-medium break-words">{deck.name}</span>
                   <span className="shrink-0 text-sm text-muted">
-                    {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
+                    {cardCountLabel(deck.cardCount)}
                   </span>
                 </Link>
               </li>

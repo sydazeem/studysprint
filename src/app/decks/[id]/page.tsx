@@ -7,6 +7,7 @@ import { buttonClasses } from "@/components/styles";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { CreateCardForm } from "@/app/decks/[id]/CreateCardForm";
+import { DeleteDeckButton } from "@/app/decks/[id]/DeleteDeckButton";
 
 export default async function DeckPage({
   params,
@@ -64,6 +65,8 @@ export default async function DeckPage({
           </ul>
         )}
       </section>
+
+      <DeleteDeckButton deckId={deck.id} deckName={deck.name} cardCount={cards.length} />
     </PageShell>
   );
 }

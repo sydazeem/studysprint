@@ -9,6 +9,9 @@ const buttonBase =
 const buttonVariants = {
   primary: "bg-accent text-white hover:bg-accent-strong",
   secondary: "border border-line bg-surface text-ink hover:border-accent hover:text-accent",
+  // Destructive actions: an outline to start one, solid red to confirm it.
+  dangerOutline: "border border-danger/40 bg-surface text-danger hover:bg-danger/5",
+  danger: "bg-danger text-white hover:bg-danger/90",
   // For a non-link look-alike of a button that can't be used yet.
   disabled: "cursor-not-allowed bg-line text-muted",
 } as const;

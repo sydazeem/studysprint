@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound } from "next/navigation";
+import { notFound, redirect, RedirectType } from "next/navigation";
 import { getCard, insertCard, updateCardBox } from "@/lib/cards";
-import { getDeck, insertDeck } from "@/lib/decks";
+import { getDeck, insertDeck, removeDeck } from "@/lib/decks";
 import { nextBox } from "@/lib/nextBox";
 import { validateCardInput, type CardInput } from "@/lib/validateCardInput";
 import { validateDeckInput, type DeckInput } from "@/lib/validateDeckInput";
@@ -17,6 +17,8 @@ export type CreateCardState = {
   errors?: Partial<CardInput>;
   values?: CardInput;
 };
+
+export type DeleteDeckState = { error?: string };
 
 function formString(formData: FormData, key: string): string {
   const raw = formData.get(key);
@@ -78,4 +80,23 @@ export async function answerCard(cardId: string, correct: boolean): Promise<numb
   await updateCardBox(card.id, box);
   revalidatePath(`/decks/${card.deck_id}`); // the deck page shows each card's box
   return box;
+}
+
+// Bound to a deck id on the deck page: deleteDeck.bind(null, deckId). It ignores the
+// form state and data that useActionState passes, so it takes only the id.
+// Deletes the deck and its cards, then goes home. A deck that's already gone just goes home.
+export async function deleteDeck(deckId: string): Promise<DeleteDeckState> {
+  if (typeof deckId !== "string") return { error: "Invalid deck." };
+
+  try {
+    await removeDeck(deckId);
+  } catch (err) {
+    console.error(err);
+    return { error: "Could not delete the deck. Please try again." };
+  }
+
+  revalidatePath("/");
+  // redirect() throws, so it must stay outside the try. "replace" keeps the
+  // deleted deck's page out of history, so Back doesn't land on a 404.
+  redirect("/", RedirectType.replace);
 }
