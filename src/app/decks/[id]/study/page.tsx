@@ -1,5 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
+import { PageShell } from "@/components/PageShell";
+import { linkClasses } from "@/components/styles";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { orderForSession } from "@/lib/orderForSession";
@@ -18,31 +21,27 @@ export default async function StudyPage({
   const cards = orderForSession(await listCards(deck.id));
 
   return (
-    <main className="flex flex-1 flex-col items-center bg-zinc-50 px-6 py-16">
-      <div className="flex w-full max-w-xl flex-col gap-8">
-        <Link href={`/decks/${deck.id}`} className="text-sm text-indigo-600 hover:underline">
-          ← Back to deck
-        </Link>
+    <PageShell>
+      <BackLink href={`/decks/${deck.id}`}>Back to deck</BackLink>
 
-        <h1 className="text-3xl font-bold tracking-tight break-words">
-          Study: {deck.name}
-        </h1>
+      <h1 className="text-2xl font-bold tracking-tight break-words sm:text-3xl">
+        <span className="text-muted">Study:</span> {deck.name}
+      </h1>
 
-        {cards.length === 0 ? (
-          <p className="text-zinc-500">
-            No cards yet.{" "}
-            <Link href={`/decks/${deck.id}`} className="text-indigo-600 hover:underline">
-              Add some cards to this deck
-            </Link>
-            .
-          </p>
-        ) : (
-          <StudySession
-            deckId={deck.id}
-            cards={cards.map(({ id, front, back, box }) => ({ id, front, back, box }))}
-          />
-        )}
-      </div>
-    </main>
+      {cards.length === 0 ? (
+        <p className="text-muted">
+          No cards yet.{" "}
+          <Link href={`/decks/${deck.id}`} className={linkClasses}>
+            Add some cards to this deck
+          </Link>
+          .
+        </p>
+      ) : (
+        <StudySession
+          deckId={deck.id}
+          cards={cards.map(({ id, front, back, box }) => ({ id, front, back, box }))}
+        />
+      )}
+    </PageShell>
   );
 }

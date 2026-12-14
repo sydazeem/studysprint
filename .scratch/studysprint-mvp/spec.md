@@ -39,7 +39,7 @@ StudySprint is a tiny web app with no login. Anyone can create a deck, add cards
 25. As a learner, I want cards in the same box shown oldest first, so that the order is predictable.
 26. As a learner, I want to see only the front of a card at first, so that I can try to recall the answer.
 27. As a learner, I want a "Show answer" button that reveals the back, so that I can check myself.
-28. As a learner, I want to grade myself with "Correct" or "Wrong" after seeing the answer, so that I don't have to type answers.
+28. As a learner, I want to grade myself with "Got it" (correct) or "Missed it" (wrong) after seeing the answer, so that I don't have to type answers.
 29. As a learner, I want a correct answer to move the card up one box, so that cards I know come up later.
 30. As a learner, I want a card in box 5 to stay in box 5 when I get it right, so that the box never goes past the top.
 31. As a learner, I want a wrong answer to send the card back to box 1, so that cards I forgot come up first next time.
@@ -138,8 +138,8 @@ This section covers how the code is structured. What gets stored is in Data Mode
 **Study**
 - [ ] The Study button is disabled when the deck has 0 cards. Opening `/decks/[id]/study` directly for an empty deck shows "No cards yet" with a link back to the deck.
 - [ ] A session shows every card exactly once, in the order from Leitner Rule 6.
-- [ ] Each card first shows only its front, its "Box N" label and "i / total" progress. "Show answer" reveals the back and the Correct/Wrong buttons.
-- [ ] Correct and Wrong update the card's saved box as in the Leitner Rules table, then move on to the next card.
+- [ ] Each card first shows only its front, its "Box N" label and "i / total" progress. "Show answer" reveals the back and the "Got it" / "Missed it" buttons.
+- [ ] "Got it" (correct) and "Missed it" (wrong) update the card's saved box as in the Leitner Rules table, then move on to the next card.
 - [ ] After the last card, a "Done: X/Y correct" screen shows the correct count.
 - [ ] Refreshing mid-session starts a new session ordered by the saved boxes. Answers already given stay saved.
 - [ ] Box changes show on the deck page and affect the order of the next session.

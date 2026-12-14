@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Calm study palette: warm paper, warm ink, and one accent (deep teal). */
+@theme {
+  --color-paper: #faf7f2;
+  --color-surface: #ffffff;
+  --color-line: #e7e0d6;
+  --color-ink: #2b2622;
+  --color-muted: #6f655c;
+  --color-accent: #0f766e;
+  --color-accent-strong: #115e59;
+  --color-accent-soft: #e3f1ee;
+  --color-danger: #b42318;
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

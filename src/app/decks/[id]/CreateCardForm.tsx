@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createCard, type CreateCardState } from "@/app/actions";
+import { buttonClasses, errorClasses, inputClasses } from "@/components/styles";
 
 const initialState: CreateCardState = {};
 
@@ -25,7 +26,7 @@ export function CreateCardForm({ deckId }: { deckId: string }) {
         const error = state.errors?.[name];
         return (
           <div key={name} className="flex flex-col gap-1">
-            <label htmlFor={id} className="text-sm font-medium text-zinc-700">
+            <label htmlFor={id} className="text-sm font-medium text-muted">
               {label}
             </label>
             <input
@@ -35,10 +36,10 @@ export function CreateCardForm({ deckId }: { deckId: string }) {
               defaultValue={state.values?.[name] ?? ""}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-error` : undefined}
-              className="rounded-md border border-zinc-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
+              className={inputClasses}
             />
             {error && (
-              <p id={`${id}-error`} role="alert" className="text-sm text-red-600">
+              <p id={`${id}-error`} role="alert" className={errorClasses}>
                 {error}
               </p>
             )}
@@ -48,7 +49,7 @@ export function CreateCardForm({ deckId }: { deckId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+        className={`${buttonClasses("primary")} w-full sm:w-auto sm:self-start`}
       >
         {pending ? "Adding…" : "Add card"}
       </button>

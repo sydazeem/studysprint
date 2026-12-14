@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { answerCard } from "@/app/actions";
+import { buttonClasses, errorClasses } from "@/components/styles";
 import type { Card } from "@/lib/cards"; // type only: erased, so no server code ships
+import { FlipCard } from "@/app/decks/[id]/study/FlipCard";
+import { GradeButtons } from "@/app/decks/[id]/study/GradeButtons";
+import { SessionDone } from "@/app/decks/[id]/study/SessionDone";
+import { SessionProgress } from "@/app/decks/[id]/study/SessionProgress";
 
 export type StudyCard = Pick<Card, "id" | "front" | "back" | "box">;
-
-const buttonClasses = "rounded-md px-4 py-2 font-medium text-white disabled:opacity-50";
 
 // Runs one session: reveal → grade → next, through every card once.
 // Session state lives only here, so a refresh starts a new session.
@@ -28,16 +30,7 @@ export function StudySession({
   const [error, setError] = useState<string | null>(null);
 
   if (index >= cards.length) {
-    return (
-      <section className="flex flex-col items-start gap-4">
-        <p className="text-2xl font-semibold">
-          Done: {correctCount}/{cards.length} correct
-        </p>
-        <Link href={`/decks/${deckId}`} className="text-indigo-600 hover:underline">
-          Back to deck
-        </Link>
-      </section>
-    );
+    return <SessionDone deckId={deckId} correct={correctCount} total={cards.length} />;
   }
 
   const card = cards[index];
@@ -59,52 +52,33 @@ export function StudySession({
   }
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex items-center justify-between text-sm text-zinc-600">
-        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">
-          Box {card.box}
-        </span>
-        <span>
-          {index + 1} / {cards.length}
-        </span>
-      </div>
+    <section aria-label="Study session" className="flex flex-col gap-6">
+      <SessionProgress box={card.box} done={index} total={cards.length} />
 
-      <div className="flex flex-col gap-4 rounded-md border border-zinc-200 bg-white px-6 py-8 break-words">
-        <p className="text-xl font-medium">{card.front}</p>
-        {revealed && <p className="border-t border-zinc-200 pt-4 text-zinc-700">{card.back}</p>}
-      </div>
+      <FlipCard
+        key={card.id}
+        front={card.front}
+        back={card.back}
+        revealed={revealed}
+        onReveal={() => setRevealed(true)}
+      />
 
       {revealed ? (
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => grade(true)}
-            disabled={pending}
-            className={`${buttonClasses} bg-green-600 hover:bg-green-700`}
-          >
-            Correct
-          </button>
-          <button
-            type="button"
-            onClick={() => grade(false)}
-            disabled={pending}
-            className={`${buttonClasses} bg-red-600 hover:bg-red-700`}
-          >
-            Wrong
-          </button>
-        </div>
+        <GradeButtons onGrade={grade} pending={pending} />
       ) : (
+        // autoFocus keeps keyboard study flowing: the button mounts again for each card.
         <button
           type="button"
+          autoFocus
           onClick={() => setRevealed(true)}
-          className={`${buttonClasses} self-start bg-indigo-600 hover:bg-indigo-700`}
+          className={`${buttonClasses("primary")} w-full`}
         >
           Show answer
         </button>
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className={errorClasses}>
           {error}
         </p>
       )}

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createDeck, type CreateDeckState } from "@/app/actions";
+import { buttonClasses, errorClasses, inputClasses } from "@/components/styles";
 
 const initialState: CreateDeckState = {};
 
@@ -13,10 +14,11 @@ export function CreateDeckForm() {
   // After a failed submit, defaultValue restores what the learner typed.
   return (
     <form action={formAction} className="flex w-full flex-col gap-2">
-      <label htmlFor="deck-name" className="text-sm font-medium text-zinc-700">
+      <label htmlFor="deck-name" className="text-sm font-medium text-muted">
         New deck name
       </label>
-      <div className="flex gap-2">
+      {/* Stacked on phones, side by side from the sm breakpoint. */}
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           id="deck-name"
           name="name"
@@ -24,18 +26,14 @@ export function CreateDeckForm() {
           defaultValue={state.values?.name ?? ""}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "deck-name-error" : undefined}
-          className="flex-1 rounded-md border border-zinc-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
+          className={`${inputClasses} sm:flex-1`}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className={buttonClasses("primary")}>
           {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
       {error && (
-        <p id="deck-name-error" role="alert" className="text-sm text-red-600">
+        <p id="deck-name-error" role="alert" className={errorClasses}>
           {error}
         </p>
       )}
