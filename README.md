@@ -34,7 +34,7 @@ Deployed on Vercel. Every push to `main` redeploys production automatically.
 ### Links
 
 - **Git repository:** https://github.com/sydazeem/studysprint/tree/main
-- **Live application (Vercel):** https://studysprint-e17eht9nm-lmkr1.vercel.app/
+- **Live application (Vercel):** https://studysprint-pi-jade.vercel.app/
 
 ### PRD
 
